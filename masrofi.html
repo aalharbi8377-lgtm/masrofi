@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0a1428;--card:#13213d;--card2:#1b2c4e;--line:#263a61;--ink:#eef3fb;--mute:#9fb0cd;--teal:#2fd3bd;--gold:#e6bd62;--red:#ff7b7b;--r:18px}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 Alexandria,"SF Arabic",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -334,7 +334,7 @@ const ACT={add:()=>form(),close:shut,off:v=>{off=Math.min(0,off+ +v);sel=null;dr
  payEdit:()=>mini('طرق الدفع',[{k:'p',l:'افصل بينها بفاصلة',v:cfg().pays.join('، ')}],async v=>{const l=[...new Set(v.p.split(/[،,]/).map(x=>x.trim()).filter(Boolean))];if(!l.length)return'اكتب طريقة واحدة على الأقل';if(await saveSet({pays:l})){shut();toast('انحفظت')}}),
  backup,csv,pwd:()=>mini('تغيير كلمة المرور',[{k:'o',l:'كلمة المرور الحالية',t:'password',ac:'current-password'},{k:'n',l:'الجديدة (12 حرف على الأقل)',t:'password',ac:'new-password'},{k:'m',l:'أعد كتابة الجديدة',t:'password',ac:'new-password'}],async v=>{if(v.n.length<12)return'الجديدة لازم 12 حرف على الأقل';if(v.n!==v.m)return'الكلمتين غير متطابقتين';try{const{U,auth}=fb,u=auth.currentUser;await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,v.o));await U.updatePassword(u,v.n);shut();toast('تغيرت كلمة المرور')}catch(e){return aerr(e)}}),
  logout:async()=>{if(!await ask('تسجيل الخروج ومسح نسخة البيانات من هذا الجهاز؟ بياناتك تبقى في السحابة.','خروج'))return;const{U,F:f,auth,db}=fb;if(!navigator.onLine||/بانتظار/.test($('sync').textContent))return toast('فيه بيانات ما تزامنت. اتصل بالإنترنت وانتظر كلمة «متزامن»');await U.signOut(auth);try{await f.terminate(db);await f.clearIndexedDbPersistence(db)}catch{}location.reload()},
- demoClear:async()=>{if(!await ask('حذف كل البيانات التجريبية والبدء بصفحة فاضية؟','حذف'))return;st.tx.clear();st.ob.clear();st.tr.clear();st.set={};demoB.ph={};demoB.save();off=0;draw();toast('انحذفت البيانات التجريبية')},demoExit:()=>{try{localStorage.removeItem(demoB.key)}catch{}location.reload()}};
+ demoClear:async()=>{if(!st.demo)return;if(!await ask('حذف كل البيانات التجريبية والبدء بصفحة فاضية؟','حذف'))return;st.tx.clear();st.ob.clear();st.tr.clear();st.set={};demoB.ph={};demoB.save();off=0;draw();toast('انحذفت البيانات التجريبية')},demoExit:()=>{if(!st.demo)return;try{localStorage.removeItem(demoB.key)}catch{}location.reload()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-p]');if(!b||b.disabled)return;if(b.dataset.a)ACT[b.dataset.a]?.(b.dataset.v,b.dataset.id);else{shut();go(b.dataset.p)}});
 document.addEventListener('submit',e=>{if(e.target.id==='qf'){e.preventDefault();quick()}if(e.target.id==='sf'){e.preventDefault();salSave()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='fq'){F.q=t.value;lim=60;$('ll').innerHTML=logList()}if('sum'in t.dataset){keep();sumItems()}});
